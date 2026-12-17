@@ -5,15 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "bootstrap:admin": "node src/scripts/bootstrap-admin.js",
+    "verify:production": "node src/scripts/verify-production.js",
+    "test": "node --import ./tests/setup.js --test"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.12.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "express-rate-limit": "^8.2.1",
     "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.0.0",
+    "multer": "^2.5.0",
     "zod": "^4.1.12"
   }
 }
