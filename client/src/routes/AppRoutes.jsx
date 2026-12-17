@@ -24,10 +24,31 @@ function AppRoutes({ homePage }) {
     <Routes>
       <Route path="/" element={homePage} />
       <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/faculty"
+        element={(
+          <RequireRole allowedRoles={['FACULTY']}>
+            <AuthenticatedLayout><FacultyHome /></AuthenticatedLayout>
+          </RequireRole>
+        )}
+      />
+      <Route
+        path="/hod"
+        element={(
+          <RequireRole allowedRoles={['HOD']}>
+            <AuthenticatedLayout><HodHome /></AuthenticatedLayout>
+          </RequireRole>
+        )}
+      />
+      <Route
+        path="/admin"
+        element={(
+          <RequireRole allowedRoles={['ADMIN']}>
+            <AuthenticatedLayout><AdminHome /></AuthenticatedLayout>
+          </RequireRole>
+        )}
+      />
       <Route element={<ProtectedWorkspace />}>
-        <Route path="/faculty" element={<FacultyHome />} />
-        <Route path="/hod" element={<HodHome />} />
-        <Route path="/admin" element={<AdminHome />} />
         <Route path="/contributions/fdps" element={<FdpPage />} />
         <Route path="/contributions/achievements" element={<AchievementsPage />} />
         <Route path="/contributions/moocs/faculty" element={<FacultyMoocPage />} />

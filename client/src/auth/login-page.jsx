@@ -20,8 +20,13 @@ function LoginPage() {
     setSubmitting(true)
 
     try {
-      await login({ email, password })
-      navigate('/', { replace: true })
+      const user = await login({ email, password })
+      const dashboardPath = {
+        ADMIN: '/admin',
+        HOD: '/hod',
+        FACULTY: '/faculty',
+      }[user.role]
+      navigate(dashboardPath ?? '/', { replace: true })
     } catch (loginError) {
       setError(getErrorMessage(loginError))
     } finally {

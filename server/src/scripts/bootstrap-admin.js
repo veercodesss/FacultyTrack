@@ -1,40 +1,23 @@
-import bcrypt from 'bcrypt'
 import { connectToDatabase, disconnectFromDatabase } from '../config/database.js'
 import { env } from '../config/env.js'
-import { USER_ROLES } from '../constants/roles.js'
-import { BCRYPT_SALT_ROUNDS } from '../constants/security.js'
-import User from '../models/user.js'
+import { createInitialAdmin } from '../services/bootstrap-admin-service.js'
 
 async function bootstrapAdmin() {
   if (!env.mongodbUri) {
     throw new Error('Set MONGODB_URI before bootstrapping the administrator.')
   }
 
-  if (
-    !env.bootstrapAdminEmail
-    || !env.bootstrapAdminPassword
-    || !env.bootstrapAdminFirstName
-    || !env.bootstrapAdminLastName
-  ) {
-    throw new Error('Set all BOOTSTRAP_ADMIN_* values before running the bootstrap command.')
+  if (!env.initialAdminEmail || !env.initialAdminPassword) {
+    throw new Error('Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD before running the bootstrap command.')
   }
 
   await connectToDatabase()
 
-  if (await User.exists({ role: USER_ROLES.ADMIN })) {
-    throw new Error('An administrator already exists; bootstrap can only run once.')
-  }
-
-  const passwordHash = await bcrypt.hash(env.bootstrapAdminPassword, BCRYPT_SALT_ROUNDS)
-  const admin = await User.create({
-    firstName: env.bootstrapAdminFirstName,
-    lastName: env.bootstrapAdminLastName,
-    email: env.bootstrapAdminEmail,
-    passwordHash,
-    role: USER_ROLES.ADMIN,
+  await createInitialAdmin({
+    email: env.initialAdminEmail,
+    password: env.initialAdminPassword,
   })
-
-  console.info(`Bootstrapped administrator account: ${admin.email}`)
+  console.info('Initial administrator created. Remove the INITIAL_ADMIN_* environment variables now.')
 }
 
 bootstrapAdmin()

@@ -29,10 +29,10 @@ Cloudinary stores uploaded certificates and supporting documents; MongoDB stores
 
 The first administrator is created through a one-time CLI bootstrap; there is no public registration or setup endpoint.
 
-1. Add `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `BOOTSTRAP_ADMIN_FIRST_NAME`, and `BOOTSTRAP_ADMIN_LAST_NAME` to `server/.env`. Use a unique password of at least 12 characters.
+1. Configure `MONGODB_URI`, then temporarily set `INITIAL_ADMIN_EMAIL=admin@facultytrack.com` and a unique `INITIAL_ADMIN_PASSWORD` (12–72 characters) in `server/.env`.
 2. Run `npm run bootstrap:admin --workspace @facultytrack/server`.
-3. Remove the `BOOTSTRAP_ADMIN_*` values from `server/.env`, then start the application and sign in at <http://localhost:5173/login>.
-4. Create departments with the admin-only `POST /api/departments` endpoint, then create FACULTY and HOD accounts with `POST /api/users`.
+3. Remove the `INITIAL_ADMIN_*` values from `server/.env`, then start the application and sign in at <http://localhost:5173/login>.
+4. The bootstrap creates or reuses the active Computer Science and Engineering department. Create FACULTY and HOD accounts from the admin dashboard and assign them to that department.
 
 Authentication uses an HttpOnly session cookie. The backend reloads the account and role from MongoDB on every authenticated request; client-supplied roles or department IDs never grant access. HOD user listings are constrained to the HOD's assigned department.
 State-changing requests that include the session cookie must include an allowed `Origin`; missing or untrusted origins are rejected. Cookies are HttpOnly and Secure in production, and every account activation, deactivation, or password reset invalidates existing sessions.
@@ -123,11 +123,16 @@ Useful commands:
 - M4: Nine-category achievements, scoped CRUD, and achievement summaries.
 - M5: Faculty and student MOOC records, scoped CRUD, search, filters, and private PDF handling.
 - M6: Role-specific dashboards, contribution reports, integrated navigation, and access review.
-- M7: Deployment configuration prepared; live deployment and production verification are pending.
+- M7: Frontend and API deployed; database-backed production verification is pending.
 
-## Production deployment preparation
+## Production deployment
 
-The repository includes a Vercel configuration for the client and a Render Blueprint for the API. These files prepare the build and service settings; they do not create provider projects or deploy the application.
+The repository includes a Vercel configuration for the client and a Render Blueprint for the API. The current deployments are:
+
+- Frontend: https://facultytrack-nine.vercel.app
+- API: https://facultytrack-api-wt2z.onrender.com
+
+These configuration files support deployment; they do not create provider projects or configure third-party credentials.
 
 ### Vercel client
 
@@ -142,12 +147,15 @@ The repository includes a Vercel configuration for the client and a Render Bluep
 3. Keep the generated `JWT_SECRET`; Render supplies `PORT`.
 4. In MongoDB Atlas, allow connections from the Render service's outbound IP addresses (or use an appropriately secured network access policy), create a production database user, and use its URI as `MONGODB_URI`.
 5. After setting the production environment variables, verify dependencies from the Render Shell with `npm run verify:production --workspace @facultytrack/server`. This checks the database connection and Cloudinary API. The Render health check at `/api/health/ready` returns success only when MongoDB is connected and Cloudinary is configured.
-6. Create the first administrator using the one-time bootstrap command only after setting the `BOOTSTRAP_ADMIN_*` variables in Render. Remove those variables immediately after bootstrap.
+6. After Atlas is connected, temporarily set `INITIAL_ADMIN_EMAIL=admin@facultytrack.com` and a unique `INITIAL_ADMIN_PASSWORD` (12–72 characters) in Render. Run `npm run bootstrap:admin --workspace @facultytrack/server` in the Render Shell, then remove both variables. The command refuses to run if an administrator or account with that email already exists, hashes the password, creates or reuses the active Computer Science and Engineering department, and leaves the administrator institution-wide.
+7. Sign in as the administrator and create the HOD and faculty accounts from the admin dashboard. Assign both to Computer Science and Engineering and use unique temporary passwords; ask each user to change their password after first sign-in.
 
 ### Production verification and status
 
 The ordinary `/api/health` endpoint is a liveness check; `/api/health/ready` is the readiness check. The readiness check confirms database connection and that Cloudinary credentials are configured. Run the dependency verification command to confirm Cloudinary connectivity as well.
 
+The deployed API's `/api/health` endpoint returns HTTP 200, but reports MongoDB as disconnected and Cloudinary as not configured. `/api/health/ready` currently returns HTTP 503. The production `VITE_API_URL` points to the Render API and its Vercel redeployment is ready, but authentication, database-backed records, uploads, role isolation, and end-to-end flows have not been verified in production. Configure `MONGODB_URI` and all three Cloudinary variables in Render, allow the Render service to connect through Atlas Network Access, and run the dependency verification command before treating the service as production-ready. Never send credentials through chat or commit them.
+
 The authentication cookie is `Secure`, `HttpOnly`, and `SameSite=None` in production, and state-changing requests require a trusted `Origin`. Configure CORS with only the exact deployed frontend origin. Because Vercel and Render default domains are cross-site, browser third-party-cookie restrictions may prevent sessions in some environments; using custom frontend and API hostnames under the same registrable domain is recommended.
 
-No production deployment, production URLs, test accounts, or end-to-end production tests are claimed as complete. Provider access and valid Atlas/Cloudinary configuration are required before these can be verified. PDF and Excel report exports are also not implemented.
+The Render Free instance can spin down when idle, delaying requests during wake-up. No production test accounts or end-to-end production tests are claimed as complete. PDF and Excel report exports are also not implemented.

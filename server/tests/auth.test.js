@@ -512,6 +512,7 @@ test('an administrator can create a faculty account with a bcrypt-hashed passwor
   let createdDocument
 
   t.mock.method(User, 'findById', () => modelQuery(admin))
+  t.mock.method(User, 'exists', async () => null)
   t.mock.method(Department, 'findOne', async () => department)
   t.mock.method(User, 'create', async (document) => {
     createdDocument = document
@@ -538,6 +539,42 @@ test('an administrator can create a faculty account with a bcrypt-hashed passwor
   assert.equal(await bcrypt.compare('A-strong-password-2026', createdDocument.passwordHash), true)
   assert.equal(body.user.email, 'asha.rao@example.edu')
   assert.equal('passwordHash' in body.user, false)
+})
+
+test('administrator account creation rejects an existing email before creating an account', async (t) => {
+  const admin = makeUser(USER_ROLES.ADMIN)
+  const token = createSessionToken(admin)
+  let departmentLookupCalled = false
+  let userCreateCalled = false
+
+  t.mock.method(User, 'findById', () => modelQuery(admin))
+  t.mock.method(User, 'exists', async () => ({ _id: new mongoose.Types.ObjectId() }))
+  t.mock.method(Department, 'findOne', async () => {
+    departmentLookupCalled = true
+    return null
+  })
+  t.mock.method(User, 'create', async () => {
+    userCreateCalled = true
+  })
+
+  const response = await request('/api/users', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      firstName: 'Asha',
+      lastName: 'Rao',
+      email: 'asha.rao@example.edu',
+      password: 'A-strong-password-2026',
+      role: USER_ROLES.FACULTY,
+      departmentId: new mongoose.Types.ObjectId().toString(),
+    }),
+  })
+  const body = await response.json()
+
+  assert.equal(response.status, 409)
+  assert.equal(body.error.code, 'EMAIL_ALREADY_IN_USE')
+  assert.equal(departmentLookupCalled, false)
+  assert.equal(userCreateCalled, false)
 })
 
 test('account provisioning rejects the ADMIN role and untrusted browser origins', async (t) => {

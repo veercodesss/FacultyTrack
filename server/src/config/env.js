@@ -16,14 +16,12 @@ const envSchema = z.object({
     message: 'Set JWT_SECRET to a unique random value of at least 32 characters.',
   }),
   JWT_EXPIRES_IN: z.string().regex(/^[1-9]\d*(s|m|h|d)$/).default('8h'),
-  BOOTSTRAP_ADMIN_EMAIL: z.string().email().optional(),
-  BOOTSTRAP_ADMIN_PASSWORD: z.string()
+  INITIAL_ADMIN_EMAIL: z.string().trim().email().max(254).transform((email) => email.toLowerCase()).optional(),
+  INITIAL_ADMIN_PASSWORD: z.string()
     .min(12)
     .max(72)
     .refine((password) => Buffer.byteLength(password, 'utf8') <= 72)
     .optional(),
-  BOOTSTRAP_ADMIN_FIRST_NAME: z.string().trim().min(1).max(80).optional(),
-  BOOTSTRAP_ADMIN_LAST_NAME: z.string().trim().min(1).max(80).optional(),
   CLOUDINARY_CLOUD_NAME: optionalNonEmptyString,
   CLOUDINARY_API_KEY: optionalNonEmptyString,
   CLOUDINARY_API_SECRET: optionalNonEmptyString,
@@ -47,10 +45,8 @@ export const env = {
   mongodbServerSelectionTimeoutMs: parsedEnv.data.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
   jwtSecret: parsedEnv.data.JWT_SECRET,
   jwtExpiresIn: parsedEnv.data.JWT_EXPIRES_IN,
-  bootstrapAdminEmail: parsedEnv.data.BOOTSTRAP_ADMIN_EMAIL?.toLowerCase(),
-  bootstrapAdminPassword: parsedEnv.data.BOOTSTRAP_ADMIN_PASSWORD,
-  bootstrapAdminFirstName: parsedEnv.data.BOOTSTRAP_ADMIN_FIRST_NAME,
-  bootstrapAdminLastName: parsedEnv.data.BOOTSTRAP_ADMIN_LAST_NAME,
+  initialAdminEmail: parsedEnv.data.INITIAL_ADMIN_EMAIL,
+  initialAdminPassword: parsedEnv.data.INITIAL_ADMIN_PASSWORD,
   cloudinaryCloudName: parsedEnv.data.CLOUDINARY_CLOUD_NAME,
   cloudinaryApiKey: parsedEnv.data.CLOUDINARY_API_KEY,
   cloudinaryApiSecret: parsedEnv.data.CLOUDINARY_API_SECRET,

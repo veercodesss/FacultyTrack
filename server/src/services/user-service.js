@@ -5,6 +5,10 @@ import User from '../models/user.js'
 import { ApiError } from '../utils/api-error.js'
 
 export async function createManagedUser(userInput) {
+  if (await User.exists({ email: userInput.email })) {
+    throw new ApiError(409, 'EMAIL_ALREADY_IN_USE', 'An account with this email already exists.')
+  }
+
   const department = await Department.findOne({
     _id: userInput.departmentId,
     isActive: true,

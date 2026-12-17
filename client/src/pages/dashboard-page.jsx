@@ -336,7 +336,7 @@ function DashboardPage() {
               <input className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" onChange={(event) => setAccountForm({ ...accountForm, email: event.target.value })} required type="email" value={accountForm.email} />
             </label>
             <label className="block text-sm font-medium text-slate-700">
-              Initial password (12+ characters)
+              Temporary password (12+ characters)
               <input autoComplete="new-password" className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" minLength={12} onChange={(event) => setAccountForm({ ...accountForm, password: event.target.value })} required type="password" value={accountForm.password} />
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
