@@ -148,7 +148,7 @@ These configuration files support deployment; they do not create provider projec
 4. In MongoDB Atlas, allow connections from the Render service's outbound IP addresses (or use an appropriately secured network access policy), create a production database user, and use its URI as `MONGODB_URI`.
 5. After setting the production environment variables, verify dependencies from the Render Shell with `npm run verify:production --workspace @facultytrack/server`. This checks the database connection and Cloudinary API. The Render health check at `/api/health/ready` returns success only when MongoDB is connected and Cloudinary is configured.
 6. After Atlas is connected, temporarily set `INITIAL_ADMIN_EMAIL=admin@facultytrack.com` and a unique `INITIAL_ADMIN_PASSWORD` (12–72 characters) in Render. Run `npm run bootstrap:admin --workspace @facultytrack/server` in the Render Shell, then remove both variables. The command refuses to run if an administrator or account with that email already exists, hashes the password, creates or reuses the active Computer Science and Engineering department, and leaves the administrator institution-wide.
-7. Sign in as the administrator and create the HOD and faculty accounts from the admin dashboard. Assign both to Computer Science and Engineering and use unique temporary passwords; ask each user to change their password after first sign-in.
+7. Sign in as the administrator and create the HOD and faculty accounts from the admin dashboard. Assign both to Computer Science and Engineering, use a unique temporary password for each, and deliver it through an approved private channel. The administrator can rotate a password from the account list.
 
 ### Production verification and status
 
